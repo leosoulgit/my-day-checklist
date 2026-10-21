@@ -1,0 +1,18 @@
+globalThis.Astronomy = require('../vendor/astronomy.min.js');
+for (const f of ['astro', 'data', 'interpret', 'guidance']) require('../js/' + f + '.js');
+const J = globalThis.Jyotish, I = globalThis.JyotishInterpret, Gd = globalThis.JyotishGuidance;
+const ch = J.computeChart({ utc: J.localToUtc(1990, 5, 17, 9, 10, 'Asia/Kolkata'), lat: 28.61, lon: 77.21 });
+const an = I.analyze(ch, { gender: 'male' });
+const pr = I.present(an, new Date('2026-10-21T06:00:00Z'));
+let t = Date.now();
+const qs = Gd.lifeQuestions(an, pr, 'male');
+console.log('lifeQ ms', Date.now() - t);
+for (const q of qs) console.log('\nQ:', q.q, '\nA:', q.a, '\n  -', q.list.join('\n  - '));
+const h = Gd.healthQuestion(an, pr, 'Why am I having foot pain right now?');
+console.log(JSON.stringify(h, (k, v) => (k === 'remedies' ? v.map((r) => r.planet) : v), 1));
+const r = Gd.remedies(an, pr);
+console.log('stones', r.stones.map((s) => s.planet + ':' + s.role), 'avoid', r.avoid, 'needs', r.needs);
+t = Date.now();
+const s = Gd.spiritual(an, pr);
+console.log('spirit ms', Date.now() - t);
+console.log(JSON.stringify(s, null, 1).slice(0, 3000));
